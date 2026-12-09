@@ -1,0 +1,5 @@
+outs:
+- md5: 4f002677e36efaa4787e072870863e1e
+  size: 1288434
+  hash: md5
+  path: article_lifecycle_labels_w8_lc8.parquet

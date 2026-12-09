@@ -1,0 +1,3 @@
+lifecycle_status,article_count,mean_duration_weeks,median_duration_weeks,q1_duration_weeks,q3_duration_weeks,min_duration_weeks,max_duration_weeks
+censored,26313,30.99,26.0,9.0,46.0,1,97
+dead,41489,31.51,27.0,13.0,49.0,1,93

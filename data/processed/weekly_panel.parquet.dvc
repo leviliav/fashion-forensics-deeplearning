@@ -1,0 +1,5 @@
+outs:
+- md5: e68f802490d488223ef7cbedd7fc04a4
+  size: 31118081
+  hash: md5
+  path: weekly_panel.parquet

@@ -1,0 +1,23 @@
+﻿# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local machine configuration
+configs/local_paths.yaml
+
+# Temporary files
+*.tmp
+*.log
+
+# DVC local credentials and cache
+.dvc/config.local
+.dvc/cache/
+.dvc/tmp/
+
+# DVC-managed data (tracked through .dvc files)
+data/processed/*.parquet
+data/processed/images/

@@ -1,0 +1,5 @@
+outs:
+- md5: c35db03b1c06312c79f2a58756f88ee0
+  size: 2263
+  hash: md5
+  path: partial_week_only_articles.parquet

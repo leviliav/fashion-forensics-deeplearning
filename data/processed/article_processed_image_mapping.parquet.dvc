@@ -1,0 +1,5 @@
+outs:
+- md5: cea2c3aa1b3c0bce81bcbc9b81878f44
+  size: 759202
+  hash: md5
+  path: article_processed_image_mapping.parquet
