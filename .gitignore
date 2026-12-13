@@ -21,3 +21,5 @@ configs/local_paths.yaml
 # DVC-managed data (tracked through .dvc files)
 data/processed/*.parquet
 data/processed/images/
+
+data/raw/

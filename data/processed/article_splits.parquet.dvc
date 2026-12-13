@@ -1,0 +1,5 @@
+outs:
+- md5: 0727473bfa656f91464d4a901bb4fedc
+  size: 585609
+  hash: md5
+  path: article_splits.parquet
