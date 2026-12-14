@@ -1,6 +1,7 @@
 ﻿# Test Plan
 
 Results are recorded with date, commit, result and who ran it. They are never invented or edited afterwards. A skipped test is not a pass.
+
 | Level | What is tested | Tool | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | Unit | Metrics, lifecycle labels including revival, split grouping and time order, leakage checks, baseline behaviour | pytest | D2 | Written |
