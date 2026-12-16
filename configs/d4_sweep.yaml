@@ -1,0 +1,60 @@
+# Weights & Biases Sweep configuration for D4 Multimodal Fusion Network
+#
+# Usage (from repo root):
+#   wandb sweep configs/d4_sweep.yaml
+#   wandb agent <ENTITY>/<PROJECT>/<SWEEP_ID> --count 20
+#
+# Note: Toggle --use-image / --use-redundancy in `command` below once D3 features
+# are pushed to data/processed/.
+
+program: src/models/train.py
+method: bayes
+metric:
+  name: val/composite
+  goal: maximize
+
+parameters:
+  lr:
+    distribution: log_uniform_values
+    min: 0.0001
+    max: 0.005
+  weight_decay:
+    distribution: log_uniform_values
+    min: 0.00001
+    max: 0.01
+  dropout:
+    values: [0.1, 0.2, 0.3, 0.4]
+  hidden_dim:
+    values: [128, 192, 256, 384]
+  num_layers:
+    values: [1, 2, 3]
+  img_proj_dim:
+    values: [64, 96, 128]
+  survival_weight:
+    values: [0.25, 0.5, 1.0, 1.5]
+  rank_weight:
+    values: [0.0, 0.05, 0.1, 0.25]
+  batch_size:
+    values: [128, 256, 512]
+  scheduler:
+    values: ["cosine", "plateau"]
+  forecast_loss_type:
+    values: ["l1", "smooth_l1"]
+
+command:
+  - ${env}
+  - python
+  - -m
+  - src.models.train
+  - --mode
+  - A
+  - --use-tabular-meta
+  - --use-image
+  - --use-redundancy
+  - --wandb
+  - --epochs
+  - "40"
+  - --patience
+  - "8"
+  - --fast-cindex
+  - ${args}

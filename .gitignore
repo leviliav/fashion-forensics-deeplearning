@@ -23,3 +23,9 @@ data/processed/*.parquet
 data/processed/images/
 
 data/raw/
+
+# Model checkpoints, local logs, and Weights & Biases runs
+artifacts/
+wandb/
+lightning_logs/
+
