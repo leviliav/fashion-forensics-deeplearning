@@ -118,8 +118,8 @@ D4 checkpoints save the full `FeaturePreprocessor` state (scalers, vocabularies,
 #### Exact Input Feature Order & Preprocessing (`Mode A app_full`: `use_tabular_meta=False, use_image=True, use_redundancy=True`)
 1. `batch["date"]` — shape `(B, 8)`, exact order:
    `[launch_week_sin, launch_week_cos, launch_month_sin, launch_month_cos, season_winter, season_spring, season_summer, season_autumn]`
-2. `batch["image_emb"]` — shape `(B, D_img)`: L2-normalized (`emb / max(||emb||_2, 1e-6)`), ordered `emb_0 .. emb_{D_img-1}`.
-3. `batch["pred_attrs"]` — shape `(B, D_attr)` *(active when `attr_dim > 0`)*: dense **float32 softmax probabilities (recommended)** or raw logits — **NOT integer class IDs** — ordered `[pred_product_type_probs, pred_colour_probs]` (or alphabetically sorted wide columns), standardized with `preprocessor_state["attr_scaler"]`.
+2. `batch["image_emb"]` — shape `(B, 512)` *(confirmed from D3)*: L2-normalized (`emb / max(||emb||_2, 1e-6)`), ordered `emb_0 .. emb_511`.
+3. `batch["pred_attrs"]` — shape `(B, 81)` *(confirmed from D3: **45** product type + **36** colour)*: dense **float32 softmax probabilities** — **NOT integer class IDs** — ordered `pred_product_type_probs[0..44]` followed by `pred_colour_probs[0..35]`, standardized with `preprocessor_state["attr_scaler"]`.
 4. `batch["redundancy"]` — shape `(B, 4)`, exact canonical order:
    `[max_cosine_similarity, mean_topk_cosine_similarity, visual_redundancy_score, num_earlier_candidates]`, standardized with `preprocessor_state["redundancy_scaler"]`.
 5. `batch["meta_cat"]` — not required when `use_tabular_meta=False`.

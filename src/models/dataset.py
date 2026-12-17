@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+import warnings
 
 import lightning as L
 import numpy as np
@@ -354,7 +355,16 @@ def build_split_arrays(
             attr_columns = tuple(attr_cols_list)
         else:
             img_index, emb_mat, attr_mat = d3_image
-        image_embeddings, _ = _align_matrix_to_ids(cohort.index, img_index, emb_mat)
+        image_embeddings, img_present = _align_matrix_to_ids(cohort.index, img_index, emb_mat)
+        img_cov = float(img_present.mean()) if len(img_present) else 1.0
+        if img_cov < 0.95:
+            warnings.warn(
+                f"D3 image feature coverage for split='{split}' is only "
+                f"{int(img_present.sum())}/{len(img_present)} ({img_cov:.1%}). "
+                "Missing articles are zero-filled; ensure full-catalog D3 parquet is used for real training.",
+                UserWarning,
+                stacklevel=2,
+            )
         if attr_mat is not None:
             pred_attrs, _ = _align_matrix_to_ids(cohort.index, img_index, attr_mat)
             if not attr_columns:
@@ -364,7 +374,16 @@ def build_split_arrays(
     redundancy_columns: tuple[str, ...] = ()
     if d3_redundancy is not None:
         red_index, red_mat, red_cols_list = d3_redundancy
-        redundancy, _ = _align_matrix_to_ids(cohort.index, red_index, red_mat)
+        redundancy, red_present = _align_matrix_to_ids(cohort.index, red_index, red_mat)
+        red_cov = float(red_present.mean()) if len(red_present) else 1.0
+        if red_cov < 0.95:
+            warnings.warn(
+                f"D3 redundancy feature coverage for split='{split}' is only "
+                f"{int(red_present.sum())}/{len(red_present)} ({red_cov:.1%}). "
+                "Missing articles are zero-filled; ensure full-catalog D3 parquet is used for real training.",
+                UserWarning,
+                stacklevel=2,
+            )
         redundancy_columns = tuple(red_cols_list)
 
     early_sales_columns: tuple[str, ...] = ()
