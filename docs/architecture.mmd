@@ -1,0 +1,22 @@
+flowchart LR
+    user[Planner] -->|photo + first-sale date| ui[Streamlit D5 UI]
+    ui --> validate[Image/date validation]
+    validate --> adapter[D5 D4 adapter]
+    adapter --> provider[D3 single-image feature provider]
+    provider --> embedding[Image embedding + predicted attributes]
+    provider --> retrieval[Earlier-product retrieval]
+    retrieval --> redundancy[Similarity + redundancy features]
+    adapter --> date[Eight launch-date features]
+    embedding --> fusion[D4 Mode A app_full checkpoint]
+    redundancy --> fusion
+    date --> fusion
+    fusion --> forecast[Six-week forecast]
+    fusion --> lifecycle[Survival curve + lifespan]
+    forecast --> schema[D5 response validation]
+    lifecycle --> schema
+    redundancy --> schema
+    embedding --> schema
+    schema --> result[Forecast + lifecycle + similar products]
+    result --> ui
+
+    guard[Candidate launch date must be earlier than query date] -. enforced by D3 and checked by D5 .-> retrieval

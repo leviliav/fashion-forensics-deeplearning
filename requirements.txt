@@ -22,3 +22,8 @@ lightning==2.5.1
 wandb==0.19.8
 Pillow==13.0.0
 
+# D5 serving application
+streamlit==1.68.0
+Pillow==13.0.0
+torchvision==0.21.0
+timm

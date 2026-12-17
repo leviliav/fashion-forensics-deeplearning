@@ -28,4 +28,3 @@ data/raw/
 artifacts/
 wandb/
 lightning_logs/
-
