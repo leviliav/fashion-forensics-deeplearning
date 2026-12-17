@@ -382,7 +382,8 @@ def test_mode_a_app_full_checkpoint_schema_and_predict_from_raw(tmp_path) -> Non
         exact_d2_cindex=True,
         synthetic=True,
         synthetic_img_dim=64,
-        synthetic_attr_dim=12,
+        synthetic_type_dim=45,
+        synthetic_colour_dim=36,
     )
     assert ckpt is not None and ckpt.is_file()
     manifest_path = ckpt.parent / "checkpoint_manifest.json"
@@ -393,7 +394,11 @@ def test_mode_a_app_full_checkpoint_schema_and_predict_from_raw(tmp_path) -> Non
     assert manifest["feature_schema"]["use_image"] is True
     assert manifest["feature_schema"]["use_redundancy"] is True
     assert manifest["feature_schema"]["image_dim"] == 64
-    assert manifest["feature_schema"]["attr_dim"] == 12
+    assert manifest["feature_schema"]["attr_dim"] == 81
+    assert manifest["feature_schema"]["attr_columns"][0] == "pred_product_type_probs[0]"
+    assert manifest["feature_schema"]["attr_columns"][44] == "pred_product_type_probs[44]"
+    assert manifest["feature_schema"]["attr_columns"][45] == "pred_colour_probs[0]"
+    assert manifest["feature_schema"]["attr_columns"][80] == "pred_colour_probs[35]"
     assert manifest["feature_schema"]["redundancy_dim"] == 4
     assert manifest["feature_schema"]["redundancy_columns"] == list(CANONICAL_REDUNDANCY_COLUMNS)
 
@@ -401,7 +406,7 @@ def test_mode_a_app_full_checkpoint_schema_and_predict_from_raw(tmp_path) -> Non
     reloaded = MultimodalFusionModule.load_from_checkpoint(str(ckpt))
     schema = reloaded.feature_schema
     assert schema["image_dim"] == 64
-    assert schema["attr_dim"] == 12
+    assert schema["attr_dim"] == 81
     assert schema["redundancy_dim"] == 4
     assert schema["redundancy_columns"] == list(CANONICAL_REDUNDANCY_COLUMNS)
     assert len(schema["date_columns"]) == 8
@@ -410,7 +415,7 @@ def test_mode_a_app_full_checkpoint_schema_and_predict_from_raw(tmp_path) -> Non
     # Single-product raw inference (D5 Streamlit flow)
     rng = np.random.default_rng(123)
     raw_emb = rng.normal(size=64).astype(np.float32)
-    raw_attr = rng.uniform(size=12).astype(np.float32)
+    raw_attr = rng.uniform(size=81).astype(np.float32)
     raw_red = [0.82, 0.71, 0.76, 150.0]
     single_out = reloaded.predict_from_raw(
         launch_dates="2020-04-15",

@@ -45,10 +45,18 @@ def make_synthetic_dataset(
     n_test: int = 64,
     img_dim: int = 32,
     attr_dim: int = 10,
+    type_dim: int | None = None,
+    colour_dim: int | None = None,
     seed: int = 42,
 ):
     """Generate a realistic synthetic dataset matching D1/D2/D3 schemas for smoke/unit tests."""
     rng = np.random.default_rng(seed)
+    if type_dim is not None or colour_dim is not None:
+        n_type = int(type_dim or 0)
+        n_colour = int(colour_dim or 0)
+    else:
+        n_type = max(1, attr_dim // 2)
+        n_colour = max(0, attr_dim - n_type)
 
     split_specs = [
         ("train", n_train, pd.Timestamp("2019-01-07"), 18),
@@ -124,21 +132,19 @@ def make_synthetic_dataset(
 
             emb = rng.normal(0.0, 0.5, size=img_dim).astype(np.float32)
             emb[:4] += latent
-            # Softmax-like probability vectors for product_type and colour heads
-            n_type = max(1, attr_dim // 2)
-            n_colour = max(0, attr_dim - n_type)
-            type_logits = rng.normal(0.0, 0.5, size=n_type)
-            type_logits[0] += latent
-            type_probs = np.exp(type_logits - type_logits.max())
-            type_probs = (type_probs / type_probs.sum()).astype(np.float32)
+            # Softmax probability vectors for product_type and colour heads
+            attr_chunks: list[np.ndarray] = []
+            if n_type > 0:
+                type_logits = rng.normal(0.0, 0.5, size=n_type)
+                type_logits[0] += latent
+                type_probs = np.exp(type_logits - type_logits.max())
+                attr_chunks.append((type_probs / type_probs.sum()).astype(np.float32))
             if n_colour > 0:
                 col_logits = rng.normal(0.0, 0.5, size=n_colour)
                 col_logits[0] += 0.5 * latent
                 col_probs = np.exp(col_logits - col_logits.max())
-                col_probs = (col_probs / col_probs.sum()).astype(np.float32)
-                attrs = np.concatenate([type_probs, col_probs]).astype(np.float32)
-            else:
-                attrs = type_probs
+                attr_chunks.append((col_probs / col_probs.sum()).astype(np.float32))
+            attrs = np.concatenate(attr_chunks).astype(np.float32)
 
             # 4 canonical redundancy features matching D3/D5 order:
             # [max_cosine_similarity, mean_topk_cosine_similarity, visual_redundancy_score, num_earlier_candidates]
@@ -157,8 +163,6 @@ def make_synthetic_dataset(
     meta = pd.DataFrame(meta_rows)
     idx = pd.Index(img_ids, name="article_id")
     emb_cols = [f"emb_{i}" for i in range(img_dim)]
-    n_type = max(1, attr_dim // 2)
-    n_colour = attr_dim - n_type
     attr_cols = [f"pred_product_type_probs[{i}]" for i in range(n_type)] + [
         f"pred_colour_probs[{i}]" for i in range(n_colour)
     ]
@@ -209,6 +213,8 @@ def run_training(
     synthetic: bool = False,
     synthetic_img_dim: int = 32,
     synthetic_attr_dim: int = 10,
+    synthetic_type_dim: int | None = None,
+    synthetic_colour_dim: int | None = None,
     model_version: str | None = None,
     preloaded_data=None,
     preloaded_d3_image=None,
@@ -221,6 +227,8 @@ def run_training(
         preloaded_data, syn_img, syn_red = make_synthetic_dataset(
             img_dim=synthetic_img_dim,
             attr_dim=synthetic_attr_dim,
+            type_dim=synthetic_type_dim,
+            colour_dim=synthetic_colour_dim,
             seed=seed,
         )
         if use_image and preloaded_d3_image is None:
@@ -419,6 +427,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--synthetic", action="store_true", help="Run smoke test on synthetic data")
     p.add_argument("--synthetic-img-dim", type=int, default=32)
     p.add_argument("--synthetic-attr-dim", type=int, default=10)
+    p.add_argument("--synthetic-type-dim", type=int, default=None, help="Explicit product_type prob dim (e.g. 45)")
+    p.add_argument("--synthetic-colour-dim", type=int, default=None, help="Explicit colour prob dim (e.g. 36)")
     return p
 
 
@@ -457,6 +467,8 @@ def main(argv: list[str] | None = None) -> None:
         synthetic=args.synthetic,
         synthetic_img_dim=args.synthetic_img_dim,
         synthetic_attr_dim=args.synthetic_attr_dim,
+        synthetic_type_dim=args.synthetic_type_dim,
+        synthetic_colour_dim=args.synthetic_colour_dim,
         model_version=args.model_version,
     )
 
