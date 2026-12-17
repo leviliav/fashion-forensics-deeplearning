@@ -128,6 +128,38 @@ D5 can inspect `module.feature_schema` directly from any loaded checkpoint, and 
 - call `module.predict_batch(preprocessed_batch)` from D5's own adapter, **OR**
 - call `module.predict_from_raw(launch_dates=..., image_embeddings=..., pred_attrs=..., redundancy=...)` to automatically apply the exact saved L2-normalization & scalers.
 
+### D3 Full-Catalog Fallback Tooling
+
+The `scripts/` helpers can export the full image-feature parquet, build chronological
+redundancy features, and validate both exports before real-data D4 training. The
+export loader must wrap D3's approved checkpoint/model and return `(embedding,
+type_logits, colour_logits)` (or the documented probability mapping). Extraction
+uses deterministic RGB resize to 224x224 and ImageNet normalization, matching the
+current INFO D3 provider; confirm the D3 training preprocessing before using another
+model. On CUDA it enables autocast for throughput. Keep the D3 checkpoint and data
+out of Git.
+
+```powershell
+python -m scripts.extract_d3_full_catalog `
+  --model-loader your_d3_loader:load_model `
+  --checkpoint path\to\d3_checkpoint.pt `
+  --images-dir data/processed/images `
+  --image-mapping data/processed/article_processed_image_mapping.parquet `
+  --output data/processed/d3_image_features.parquet
+python -m scripts.build_d3_redundancy --device auto
+python -m scripts.validate_d3_exports
+```
+
+The redundancy helper currently defines `visual_redundancy_score` as a weighted
+blend of maximum and mean top-k cosine similarity (default 0.5 each). The supplied
+INFO D3 inference provider currently sets that field to maximum cosine similarity.
+Those formulas must be aligned between D3 extraction, D4 training, and D5 inference
+before training or presenting a real checkpoint. The validator checks dimensions,
+finite values, article coverage (when DVC panel/split data is available), duplicate
+IDs, and chronological `num_earlier_candidates`; without local DVC data, its
+coverage check is skipped. No full-catalog export or real-data training has been
+performed by this repository snapshot.
+
 #### Output Dictionary (`predict_batch` / `predict_from_raw`)
 - `forecast_weekly`: `(B, 6)` array of predicted weekly unit sales
 - `forecast_6week_total`: `(B,)` sum of the 6 weekly predictions
