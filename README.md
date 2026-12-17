@@ -84,6 +84,13 @@ from similarity/redundancy. D5 also rejects returned matches dated on or after t
 query date. D5 validates the dimensions against D4's schema and does not reduce or
 reorder features to force a match.
 
+**Real-model compatibility item:** the current INFO D3 provider sets
+`visual_redundancy_score` to maximum cosine similarity. The D4 full-catalog fallback
+helper in the INFO5D4 handoff computes a 0.5/0.5 blend of maximum and mean top-k
+similarity. D5 passes the provider's redundancy vector through unchanged, so align
+this formula across D3 exports, D4 training, and D5 inference before using a real D4
+checkpoint.
+
 ## D5 response contract
 
 The adapter maps D4's `predict_from_raw` output to this validated schema:

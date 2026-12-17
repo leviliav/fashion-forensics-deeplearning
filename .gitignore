@@ -24,5 +24,7 @@ data/processed/images/
 
 data/raw/
 
-# Local D4 checkpoints are shared out of band; don't commit model weights.
-artifacts/checkpoints/d4/
+# Model checkpoints, local logs, and Weights & Biases runs
+artifacts/
+wandb/
+lightning_logs/

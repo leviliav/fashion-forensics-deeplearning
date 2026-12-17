@@ -31,6 +31,12 @@ The v0.2 handoff schema specifies:
   probabilities `[0..35]`; D4 applies its saved scaler;
 - redundancy: four raw features in canonical D3 order; D4 applies its saved scaler.
 
+The INFO5D4 full-catalog fallback helper currently defines the third redundancy
+feature as a 0.5/0.5 blend of maximum and mean top-k cosine similarity. The current
+INFO D3 inference provider defines it as maximum cosine similarity. D5 passes the
+D3 vector unchanged; settle on one definition and use it in D3 export, D4 training,
+and D5 inference before using a real checkpoint.
+
 The checkpoint is copied locally under the Git-ignored
 `artifacts/checkpoints/d4/d4_modeA_app_full/` path. The D5 adapter accepts
 `D5_D4_SOURCE_ROOT` pointing to the INFO3D4 repository root containing `src/models`.

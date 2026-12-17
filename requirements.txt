@@ -15,9 +15,14 @@ dvc-s3==3.3.0
 scikit-survival==0.25.0
 lightgbm==4.7.0
 pytest==9.2.0
+
+# D4 multimodal model & experiment tracking
+torch==2.6.0
+lightning==2.5.1
+wandb==0.19.8
+
+# D5 serving application
 streamlit==1.68.0
 Pillow==13.0.0
-torch==2.6.0
 torchvision==0.21.0
-lightning==2.5.1
 timm
